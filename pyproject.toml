@@ -1,0 +1,3 @@
+[tool.pyright]
+include = ["src", "scripts"]
+pythonVersion = "3.10"
