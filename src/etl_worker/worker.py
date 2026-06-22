@@ -9,7 +9,7 @@ from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from .config import INPUT_QUEUE, OUTPUT_QUEUE
 from .redis_client import get_redis
-from .services.parser_service import parse_and_clean
+from .services.parser_service import run
 
 
 def _decode_message(raw: str) -> Optional[Dict[str, Any]]:
@@ -55,14 +55,12 @@ def process_message(raw: str) -> Optional[Dict[str, Any]]:
     content = msg.get("content")
     metadata = msg.get("metadata") if isinstance(msg.get("metadata"), dict) else {}
 
-    print(msg)
-
-    cleaned = parse_and_clean(content)
+    result = run(content)
 
     out: Dict[str, Any] = {
         "system_name": system_name,
-        "stage": "parser_service",
-        "content": cleaned,
+        "stage": result.get("stage", "parsed"),
+        "content": result.get("content", {}),
         "metadata": {**metadata, "processed_at_epoch": int(time.time())},
     }
     return out
@@ -97,9 +95,9 @@ def run_forever() -> None:
         except RedisConnectionError as e:
             print(f"[worker] redis publish error: {e}. message dropped", flush=True)
             continue
-        print("[worker] processed analyser message", flush=True)
+
+        print(f"[worker] claim analysis complete — stage: {out.get('stage', '?')}", flush=True)
 
 
 if __name__ == "__main__":
     run_forever()
-

@@ -5,8 +5,7 @@ from typing import Any, Dict
 
 def _clean_value(value: Any) -> Any:
     if isinstance(value, str):
-        cleaned = value.strip()
-        return cleaned
+        return value.strip()
     if isinstance(value, dict):
         return {str(k).strip(): _clean_value(v) for k, v in value.items()}
     if isinstance(value, list):
@@ -16,7 +15,7 @@ def _clean_value(value: Any) -> Any:
 
 def parse_and_clean(content: Any) -> Dict[str, Any]:
     """
-    Basic "parser" placeholder:
+    Normalize inbound analyser content:
     - ensure top-level is a dict
     - strip whitespace from strings
     - recursively clean dict/list values
@@ -27,3 +26,11 @@ def parse_and_clean(content: Any) -> Dict[str, Any]:
         return {"value": _clean_value(content)}
     return _clean_value(content)
 
+
+def run(content: Any) -> Dict[str, Any]:
+    """Entry point for the claim analyser pipeline."""
+    cleaned = parse_and_clean(content)
+    return {
+        "stage": "parsed",
+        "content": cleaned,
+    }
